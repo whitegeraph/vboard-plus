@@ -1345,7 +1345,7 @@ class VirtualKeyboard(Gtk.Window):
     def get_key_width(self, key_event):
         layout_id = getattr(self, "keyboard_layout", "en")
         if key_event == "Shift_R":
-            return 2 if layout_id == "sv" else 4
+            return 2 if layout_id in ("sv", "tr") else 4
         if key_event == "↑":
             return 4
         return KEY_WIDTHS.get(key_event, 2)
@@ -1413,7 +1413,7 @@ class VirtualKeyboard(Gtk.Window):
                 if len(key_label) == 1:
                     if key_label.isalpha():
                         lookup[key_label.lower()] = (key_event, False)
-                        lookup[key_label.upper()] = (key_event, True)
+                        lookup[self.uppercase_key_label(key_label)] = (key_event, True)
                     else:
                         lookup[key_label] = (key_event, False)
 
@@ -3289,6 +3289,11 @@ class VirtualKeyboard(Gtk.Window):
 
         self.update_key_labels()
 
+    def uppercase_key_label(self, key_label):
+        if getattr(self, "keyboard_layout", "en") == "tr" and key_label == "i":
+            return "İ"
+        return key_label.upper()
+
     def get_button_label(self, key_event):
         if key_event == "CapsLock":
             return "Caps"
@@ -3318,7 +3323,7 @@ class VirtualKeyboard(Gtk.Window):
 
         if len(key_label) == 1 and key_label.isalpha():
             uppercase_active = shift_active != self.caps_lock_active
-            return key_label.upper() if uppercase_active else key_label.lower()
+            return self.uppercase_key_label(key_label) if uppercase_active else key_label.lower()
 
         return key_label
 
@@ -3793,7 +3798,7 @@ class VirtualKeyboard(Gtk.Window):
 
         if len(key_label) == 1 and key_label.isalpha():
             uppercase_active = shift_active != self.caps_lock_active
-            return key_label.upper() if uppercase_active else key_label.lower()
+            return self.uppercase_key_label(key_label) if uppercase_active else key_label.lower()
 
         if shift_active and key_event in shifted_map:
             return shifted_map[key_event]
